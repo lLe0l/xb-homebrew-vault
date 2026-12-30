@@ -1,0 +1,33 @@
+name: Build Android ARM (32-bit)
+
+on:
+  workflow_dispatch:  # Permite que você acione o build manualmente
+  push:
+    branches: [ main ]
+
+jobs:
+  build-arm:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Setup JDK
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'microsoft'
+        java-version: '21'
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v4
+    - name: Install Android SDK components
+      run: |
+        sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+    - name: Publish ARM
+      run: dotnet publish XBVault.Android/XBVault.Android.csproj -c Release -r android-arm
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: XBVault-android-arm
+        path: XBVault.Android/bin/Release/net10.0-android36.0/android-arm/publish/
